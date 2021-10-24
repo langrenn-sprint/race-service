@@ -1,4 +1,4 @@
-"""Resource module for events resources."""
+"""Resource module for raceplan command resources."""
 import os
 
 from aiohttp import hdrs

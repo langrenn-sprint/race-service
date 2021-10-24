@@ -1,6 +1,6 @@
 """Contract test cases for ping."""
 import asyncio
-from json import load
+import json
 import logging
 import os
 from typing import Any, AsyncGenerator
@@ -15,7 +15,7 @@ USERS_HOST_SERVER = os.getenv("USERS_HOST_SERVER")
 USERS_HOST_PORT = os.getenv("USERS_HOST_PORT")
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture
 def event_loop(request: Any) -> Any:
     """Redefine the event_loop fixture to have the same scope."""
     loop = asyncio.get_event_loop_policy().new_event_loop()
@@ -23,7 +23,7 @@ def event_loop(request: Any) -> Any:
     loop.close()
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture
 async def token(http_service: Any) -> str:
     """Create a valid token."""
     url = f"http://{USERS_HOST_SERVER}:{USERS_HOST_PORT}/login"
@@ -43,7 +43,7 @@ async def token(http_service: Any) -> str:
     return body["token"]
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture
 @pytest.mark.asyncio
 async def clear_db(http_service: Any, token: MockFixture) -> AsyncGenerator:
     """Clear db before and after tests."""
@@ -52,6 +52,8 @@ async def clear_db(http_service: Any, token: MockFixture) -> AsyncGenerator:
     await delete_contestants(token)
     await delete_raceclasses(token)
     await delete_events(token)
+    await delete_competition_formats(token)
+
     logging.info(" --- Testing starts. ---")
     yield
     logging.info(" --- Testing finished. ---")
@@ -60,7 +62,27 @@ async def clear_db(http_service: Any, token: MockFixture) -> AsyncGenerator:
     await delete_contestants(token)
     await delete_raceclasses(token)
     await delete_events(token)
+    await delete_competition_formats(token)
     logging.info(" --- Cleaning db done. ---")
+
+
+async def delete_competition_formats(token: MockFixture) -> None:
+    """Delete all competition_formats."""
+    headers = {
+        hdrs.AUTHORIZATION: f"Bearer {token}",
+    }
+
+    async with ClientSession() as session:
+        url = f"http://{EVENTS_HOST_SERVER}:{EVENTS_HOST_PORT}/competition-formats"
+        async with session.get(url, headers=headers) as response:
+            assert response.status == 200
+            competition_formats = await response.json()
+            for competition_format in competition_formats:
+                async with session.delete(
+                    f'{url}/{competition_format["id"]}', headers=headers
+                ) as response:
+                    assert response.status == 204
+    logging.info("Clear_db: Deleted all competition_formats.")
 
 
 async def delete_events(token: MockFixture) -> None:
@@ -150,7 +172,7 @@ async def delete_raceplans(http_service: Any, token: MockFixture) -> None:
 async def expected_raceplan() -> dict:
     """Create a mock raceplan object."""
     with open("tests/files/expected_raceplan_interval_start.json", "r") as file:
-        raceplan = load(file)
+        raceplan = json.load(file)
 
     return raceplan
 
@@ -158,7 +180,7 @@ async def expected_raceplan() -> dict:
 # Finally we test the test_generate_raceplan_for_event function:
 @pytest.mark.contract
 @pytest.mark.asyncio
-async def test_generate_raceplan_for_interval_start_event(
+async def test_generate_raceplan_for_interval_start_entry(
     http_service: Any,
     token: MockFixture,
     clear_db: None,
@@ -169,7 +191,7 @@ async def test_generate_raceplan_for_interval_start_event(
     async with ClientSession() as session:
         # First we need create the competition-format:
         with open("tests/files/competition_format_interval_start.json", "r") as file:
-            competition_format = load(file)
+            competition_format = json.load(file)
             headers = {
                 hdrs.CONTENT_TYPE: "application/json",
                 hdrs.AUTHORIZATION: f"Bearer {token}",
@@ -183,7 +205,7 @@ async def test_generate_raceplan_for_interval_start_event(
 
         # Next we create the event:
         with open("tests/files/event_interval_start.json", "r") as file:
-            event = load(file)
+            event = json.load(file)
 
             headers = {
                 hdrs.CONTENT_TYPE: "application/json",

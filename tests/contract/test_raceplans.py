@@ -27,22 +27,34 @@ def event_loop(request: Any) -> Any:
 @pytest.mark.asyncio
 async def clear_db(http_service: Any, token: MockFixture) -> AsyncGenerator:
     """Delete all raceplans before we start."""
+    """Clear db before and after tests."""
+    logging.info(" --- Cleaning db at startup. ---")
+    await delete_raceplans(http_service, token)
+    logging.info(" --- Testing starts. ---")
+    yield
+    logging.info(" --- Testing finished. ---")
+    logging.info(" --- Cleaning db after testing. ---")
+    await delete_raceplans(http_service, token)
+    logging.info(" --- Cleaning db done. ---")
+
+
+async def delete_raceplans(http_service: Any, token: MockFixture) -> None:
+    """Delete all raceplans before we start."""
     url = f"{http_service}/raceplans"
     headers = {
         hdrs.AUTHORIZATION: f"Bearer {token}",
     }
 
-    session = ClientSession()
-    async with session.get(url, headers=headers) as response:
-        raceplans = await response.json()
-        for raceplan in raceplans:
-            raceplan_id = raceplan["id"]
-            async with session.delete(
-                f"{url}/{raceplan_id}", headers=headers
-            ) as response:
-                pass
-    await session.close()
-    yield
+    async with ClientSession() as session:
+        async with session.get(url, headers=headers) as response:
+            raceplans = await response.json()
+            for raceplan in raceplans:
+                raceplan_id = raceplan["id"]
+                async with session.delete(
+                    f"{url}/{raceplan_id}", headers=headers
+                ) as response:
+                    pass
+    logging.info("Clear_db: Deleted all raceplans.")
 
 
 @pytest.fixture(scope="module")
