@@ -42,8 +42,8 @@ class StartlistsView(View):
         except Exception as e:
             raise e from e
 
-        if "event-id" in self.request.rel_url.query:
-            event_id = self.request.rel_url.query["event-id"]
+        if "eventId" in self.request.rel_url.query:
+            event_id = self.request.rel_url.query["eventId"]
             startlists = await StartlistsService.get_startlist_by_event_id(db, event_id)
         else:
             startlists = await StartlistsService.get_all_startlists(db)
