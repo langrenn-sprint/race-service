@@ -10,7 +10,7 @@ from race_service.commands.startlists_commands import (
 )
 from race_service.models import IndividualSprintRace, Raceplan, StartEntry, Startlist
 
-# --- Individual Sprint ---
+# --- Individual Sprint, ranked. ---
 
 
 @pytest.mark.unit
@@ -25,7 +25,7 @@ async def test_generate_startlist_for_individual_sprint(
     expected_startlist_individual_sprint: Startlist,
     expected_start_entries_individual_sprint: List[Startlist],
 ) -> None:
-    """Should return an instance of Raceplan equal to the expected raceplan."""
+    """Should return an instance of Startlist equal to the expected startlist."""
     startlist, start_entries = await generate_startlist_for_individual_sprint(
         event_individual_sprint,
         competition_format_individual_sprint,
@@ -78,11 +78,14 @@ async def competition_format_individual_sprint() -> dict:
     """A competition_format object for testing."""
     return {
         "name": "Individual Sprint",
-        "max_no_of_contestants_in_race": 10,
         "starting_order": "Draw",
-        "start_procedure": "Individual Sprint",
-        "time_between_groups": "00:10:00",
-        "intervals": "00:00:30",
+        "start_procedure": "Heat Start",
+        "time_between_groups": "00:15:00",
+        "time_between_rounds": "00:10:00",
+        "time_between_heats": "00:02:30",
+        "max_no_of_contestants_in_raceclass": 80,
+        "max_no_of_contestants_in_race": 10,
+        "datatype": "individual_sprint",
     }
 
 
@@ -114,6 +117,7 @@ async def raceclasses(
             "order": 1,
             "ageclasses": ["J 15 år"],
             "no_of_contestants": 27,
+            "ranking": True,
             "event_id": event_individual_sprint["id"],
             "distance": "5km",
         }
