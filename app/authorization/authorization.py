@@ -224,4 +224,4 @@ def document_roles(api: FastAPI) -> None:
                 )
         return schema
 
-    api.openapi = openapi  # ty: ignore[invalid-assignment]
+    api.openapi = openapi

@@ -39,6 +39,8 @@ DB_NAME = os.getenv("DB_NAME", "races_test")
 DB_USER = os.getenv("DB_USER")
 DB_PASSWORD = os.getenv("DB_PASSWORD")
 FILES = Path("tests/files")
+# user-service requires passwords of at least 10 characters:
+USER_PASSWORD = "secret-password"  # noqa: S105
 
 logger = logging.getLogger(__name__)
 
@@ -92,10 +94,10 @@ async def tokens(http_service: Any, users_url: str, clear_db: Any) -> dict[str, 
             response = await client.post(
                 f"{users_url}/users",
                 headers=_auth(admin_token),
-                json={"username": username, "password": "secret", "role": role},
+                json={"username": username, "password": USER_PASSWORD, "role": role},
             )
             _check(response, HTTPStatus.CREATED, f"create user with role {role}")
-            tokens[role] = await _login(client, users_url, username, "secret")
+            tokens[role] = await _login(client, users_url, username, USER_PASSWORD)
     return tokens
 
 

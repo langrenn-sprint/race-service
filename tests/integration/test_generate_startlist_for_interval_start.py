@@ -40,7 +40,7 @@ async def request_body() -> dict:
 EVENT = {
     "id": "290e70d5-0933-4af0-bb53-1d705ba7eb95",
     "name": "Oslo Skagen sprint",
-    "competition_format": "Interval Start",
+    "competition_format": "Intervallstart kort",
     "date_of_event": "2021-08-31",
     "time_of_event": "09:00:00",
     "organiser": "Lyn Ski",
@@ -60,7 +60,8 @@ async def competition_format() -> dict[str, Any]:
     """An competition-format for testing."""
     return {
         "id": "290e70d5-0933-4af0-bb53-1d705ba7eb95",
-        "name": "Interval Start",
+        "name": "Intervallstart kort",
+        "datatype": "interval_start",
         "start_procedure": "Interval Start",
         "time_between_groups": "00:10:00",
         "intervals": "00:00:30",

@@ -45,7 +45,7 @@ async def event() -> dict[str, Any]:
     return {
         "id": "290e70d5-0933-4af0-bb53-1d705ba7eb95",
         "name": "Oslo Skagen sprint",
-        "competition_format": "Interval Start",
+        "competition_format": "Intervallstart kort",
         "date_of_event": "2021-08-31",
         "time_of_event": "09:00:00",
         "organiser": "Lyn Ski",
@@ -88,7 +88,8 @@ async def competition_format() -> dict[str, Any]:
     """An competition-format for testing."""
     return {
         "id": "290e70d5-0933-4af0-bb53-1d705ba7eb95",
-        "name": "Interval Start",
+        "name": "Intervallstart kort",
+        "datatype": "interval_start",
         "start_procedure": "Interval Start",
         "intervals": "00:00:30",
         "max_no_of_contestants_in_raceclass": 10000,
@@ -1808,9 +1809,11 @@ async def test_generate_startlist_for_event_competition_format_not_supported(
     contestants: list[dict],
     request_body: dict,
 ) -> None:
-    """Should return 400 Bad Request."""
+    """Should return 400 Bad Request when the format datatype is unsupported."""
+    competition_format_unsupported = deepcopy(competition_format)
+    competition_format_unsupported["datatype"] = "relay"
     raceplan_id = "290e70d5-0933-4af0-bb53-1d705ba7eb95"
-    mocker.patch(
+    create_mock = mocker.patch(
         "app.adapters.startlists_adapter.StartlistsAdapter.create_startlist",
         return_value=raceplan_id,
     )
@@ -1824,7 +1827,7 @@ async def test_generate_startlist_for_event_competition_format_not_supported(
     )
     mocker.patch(
         "app.adapters.events_adapter.EventsAdapter.get_competition_format",
-        return_value=competition_format,
+        return_value=competition_format_unsupported,
     )
     mocker.patch(
         "app.adapters.events_adapter.EventsAdapter.get_raceclasses",
@@ -1854,3 +1857,5 @@ async def test_generate_startlist_for_event_competition_format_not_supported(
         json=request_body,
     )
     assert resp.status_code == HTTPStatus.BAD_REQUEST
+    assert "unsupported datatype" in resp.json()["detail"]
+    create_mock.assert_not_called()
