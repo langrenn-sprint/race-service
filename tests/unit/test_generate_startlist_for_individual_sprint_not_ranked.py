@@ -71,7 +71,7 @@ async def test_generate_startlist_for_individual_sprint_not_ranked(
 async def competition_format_individual_sprint() -> dict:
     """A competition_format object for testing."""
     return {
-        "name": "Individual Sprint",
+        "name": "Sprint kompakt",
         "starting_order": "Draw",
         "start_procedure": "Heat Start",
         "time_between_groups": "00:15:00",
@@ -91,7 +91,7 @@ async def event_individual_sprint() -> dict:
     return {
         "id": "290e70d5-0933-4af0-bb53-1d705ba7eb95",
         "name": "Oslo Skagen sprint",
-        "competition_format": "Individual Sprint",
+        "competition_format": "Sprint kompakt",
         "date_of_event": "2021-09-29",
         "time_of_event": "09:00:00",
         "organiser": "Lyn Ski",

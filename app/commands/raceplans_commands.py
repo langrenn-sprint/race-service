@@ -32,6 +32,9 @@ from .exceptions import (
 from .raceplans_individual_sprint import calculate_raceplan_individual_sprint
 from .raceplans_interval_start import calculate_raceplan_interval_start
 
+# Code branches on the format datatype, never on the format name:
+SUPPORTED_DATATYPES = ("individual_sprint", "interval_start")
+
 
 class RaceplansCommands:
     """Class representing a commands on events."""
@@ -64,16 +67,19 @@ class RaceplansCommands:
             raise e from e
 
         # Calculate the raceplan:
-        if event["competition_format"] == "Individual Sprint":
+        if competition_format["datatype"] == "individual_sprint":
             raceplan, races = await calculate_raceplan_individual_sprint(
                 event, competition_format, raceclasses
             )
-        elif event["competition_format"] == "Interval Start":
+        elif competition_format["datatype"] == "interval_start":
             raceplan, races = await calculate_raceplan_interval_start(
                 event, competition_format, raceclasses
             )
-        else:
-            msg = f'Competition-format "{event["competition_format"]!r}" not supported.'
+        else:  # pragma: no cover
+            msg = (
+                f'Competition-format "{competition_format["name"]}" has '
+                f'unsupported datatype "{competition_format["datatype"]}".'
+            )
             raise CompetitionFormatNotSupportedError(msg)
         # Finally we store the races and the raceplan and return the id to the plan:
         raceplan_id = await RaceplansService.create_raceplan(raceplan)
@@ -247,6 +253,12 @@ async def get_competition_format(event_id: UUID, competition_format_name: str) -
     except CompetitionFormatNotFoundError as e:
         raise e from e
     # Validate:
+    if competition_format.get("datatype") not in SUPPORTED_DATATYPES:
+        msg = (
+            f'Competition format "{competition_format_name}" has '
+            f'unsupported datatype "{competition_format.get("datatype")}".'
+        )
+        raise CompetitionFormatNotSupportedError(msg)
     if "max_no_of_contestants_in_raceclass" not in competition_format:
         msg = (
             f'Competition format "{competition_format_name!r}" '
@@ -261,7 +273,7 @@ async def get_competition_format(event_id: UUID, competition_format_name: str) -
         )
         raise MissingPropertyError(msg)
 
-    if competition_format["name"] == "Interval Start":
+    if competition_format["datatype"] == "interval_start":
         if "intervals" not in competition_format:
             msg = (
                 f'Competition format "{competition_format_name!r}" '

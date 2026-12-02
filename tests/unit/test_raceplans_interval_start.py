@@ -26,7 +26,8 @@ STARTLIST_ID = UUID("8b0a6a39-3f0c-4f0e-9a3b-2d4b8f6c1e11")
 async def competition_format_interval_start() -> dict:
     """A competition_format object for testing."""
     return {
-        "name": "Interval Start",
+        "name": "Intervallstart kort",
+        "datatype": "interval_start",
         "max_no_of_contestants_in_race": 1000,
         "starting_order": "Draw",
         "start_procedure": "Interval Start",
@@ -41,7 +42,7 @@ async def event_interval_start() -> dict:
     return {
         "id": "290e70d5-0933-4af0-bb53-1d705ba7eb95",
         "name": "Oslo Skagen sprint",
-        "competition_format": "Interval Start",
+        "competition_format": "Intervallstart kort",
         "date_of_event": "2021-08-31",
         "time_of_event": "09:00:00",
         "organiser": "Lyn Ski",
