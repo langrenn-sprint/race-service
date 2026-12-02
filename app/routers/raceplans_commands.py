@@ -89,5 +89,10 @@ async def validate_raceplan(raceplan_id: UUID) -> dict[int, list[str]]:
     # Validate
     try:
         return await RaceplansCommands.validate_raceplan(raceplan)
-    except NoRaceclassesInEventError as e:
+    except (
+        CompetitionFormatNotSupportedError,
+        InvalidDateFormatError,
+        MissingPropertyError,
+        NoRaceclassesInEventError,
+    ) as e:
         raise HTTPException(status_code=HTTPStatus.BAD_REQUEST, detail=str(e)) from e
