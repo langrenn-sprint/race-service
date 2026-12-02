@@ -38,6 +38,9 @@ from .exceptions import (
     NoRacesInRaceplanError,
 )
 
+# Code branches on the format datatype, never on the format name:
+SUPPORTED_DATATYPES = ("individual_sprint", "interval_start")
+
 
 async def generate_startlist_for_event(  # noqa: C901
     event_id: UUID,
@@ -102,7 +105,7 @@ async def generate_startlist_for_event(  # noqa: C901
     startlist_id = await StartlistsService.create_startlist(startlist)
 
     # And then generate the list of start-entries:
-    if event["competition_format"] == "Individual Sprint":
+    if competition_format["datatype"] == "individual_sprint":
         start_entries = await generate_start_entries_for_individual_sprint(
             startlist_id,
             competition_format,
@@ -111,7 +114,7 @@ async def generate_startlist_for_event(  # noqa: C901
             contestants,
         )
 
-    elif event["competition_format"] == "Interval Start":
+    elif competition_format["datatype"] == "interval_start":
         start_entries = await generate_start_entries_for_interval_start(
             startlist_id,
             competition_format,
@@ -119,8 +122,11 @@ async def generate_startlist_for_event(  # noqa: C901
             races,  # ty: ignore[invalid-argument-type]
             contestants,
         )
-    else:
-        msg = f'Competition-format "{event["competition_format"]!r}" not supported.'
+    else:  # pragma: no cover
+        msg = (
+            f'Competition-format "{competition_format["name"]}" has '
+            f'unsupported datatype "{competition_format["datatype"]}".'
+        )
         raise CompetitionFormatNotSupportedError(msg)
 
     # We create each start_entry and add it to the startlist:
@@ -424,7 +430,13 @@ async def get_competition_format(event_id: UUID, competition_format_name: str) -
     except CompetitionFormatNotFoundError as e:
         raise e from e
     # Validate:
-    if competition_format["name"] == "Interval Start":
+    if competition_format.get("datatype") not in SUPPORTED_DATATYPES:
+        msg = (
+            f'Competition format "{competition_format_name}" has '
+            f'unsupported datatype "{competition_format.get("datatype")}".'
+        )
+        raise CompetitionFormatNotSupportedError(msg)
+    if competition_format["datatype"] == "interval_start":
         if "intervals" not in competition_format:
             msg = (
                 f'Competition format "{competition_format_name!r}" '

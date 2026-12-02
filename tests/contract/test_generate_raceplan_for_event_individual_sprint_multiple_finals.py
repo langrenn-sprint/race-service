@@ -103,6 +103,8 @@ async def test_generate_raceplan_for_individual_sprint_event_all_1(
         # Next we create the event:
         with open("tests/files/event_individual_sprint.json") as file:
             event = json.load(file)
+            # Use the format created above, whatever its name:
+            event["competition_format"] = competition_format["name"]
 
             headers = {
                 "Content-Type": "application/json",
@@ -280,6 +282,8 @@ async def test_generate_raceplan_for_individual_sprint_event_all_2(
         # Next we create the event:
         with open("tests/files/event_individual_sprint.json") as file:
             event = json.load(file)
+            # Use the format created above, whatever its name:
+            event["competition_format"] = competition_format["name"]
 
             headers = {
                 "Content-Type": "application/json",
