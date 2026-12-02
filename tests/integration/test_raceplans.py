@@ -1017,6 +1017,53 @@ async def test_validate_raceplan_has_no_raceclasses(
 
 @pytest.mark.integration
 @pytest.mark.asyncio
+@pytest.mark.parametrize("datatype", [None, "relay"])
+async def test_validate_raceplan_competition_format_not_supported(
+    client: TestClient,
+    mocker: MockFixture,
+    token: MockFixture,
+    event: dict,
+    competition_format: dict,
+    raceplan_individual_sprint: Raceplan,
+    individual_sprint_races: list[IndividualSprintRace],
+    datatype: str | None,
+) -> None:
+    """Should return 400 Bad request when the format datatype is missing or unknown."""
+    competition_format_unsupported = deepcopy(competition_format)
+    if datatype is None:
+        competition_format_unsupported.pop("datatype", None)
+    else:
+        competition_format_unsupported["datatype"] = datatype
+    raceplan_id = raceplan_individual_sprint.id
+    mocker.patch(
+        "app.adapters.raceplans_adapter.RaceplansAdapter.get_raceplan_by_id",
+        return_value=raceplan_individual_sprint,
+    )
+    mocker.patch(
+        "app.adapters.races_adapter.RacesAdapter.get_race_by_id",
+        side_effect=individual_sprint_races,
+    )
+    mocker.patch(
+        "app.adapters.events_adapter.EventsAdapter.get_event_by_id",
+        return_value=event,
+    )
+    mocker.patch(
+        "app.adapters.events_adapter.EventsAdapter.get_competition_format",
+        return_value=competition_format_unsupported,
+    )
+
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {token}",
+    }
+
+    resp = client.post(f"/raceplans/{raceplan_id}/validate", headers=headers)
+    assert resp.status_code == HTTPStatus.BAD_REQUEST
+    assert "unsupported datatype" in resp.json()["detail"]
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
 async def test_update_raceplan_by_id_missing_mandatory_property(
     client: TestClient,
     mocker: MockFixture,
