@@ -54,12 +54,9 @@ class RaceplansCommands:
             raise e from e
         # We fetch the competition-format:
         try:
-            competition_format = await get_competition_format(
-                event_id, event["competition_format"]
-            )
+            competition_format = await get_competition_format(event_id)
         except CompetitionFormatNotFoundError as e:
-            msg = f"Competition-format {event['competition_format']} is not supported."
-            raise CompetitionFormatNotSupportedError(msg) from e
+            raise CompetitionFormatNotSupportedError(str(e)) from e
         # Then we fetch the raceclasses:
         try:
             raceclasses = await get_raceclasses(event_id)
@@ -102,19 +99,16 @@ class RaceplansCommands:
         cls: Any, raceplan: Raceplan
     ) -> dict[int, list[str]]:
         """Validate a given raceplan and return validation results."""
-        # First we get the event from the event-service:
+        # First we check the event in the event-service (it exists, valid date):
         try:
-            event = await get_event(raceplan.event_id)
+            await get_event(raceplan.event_id)
         except EventNotFoundError as e:  # pragma: no cover
             raise e from e
         # We fetch the competition-format:
         try:
-            competition_format = await get_competition_format(
-                raceplan.event_id, event["competition_format"]
-            )
+            competition_format = await get_competition_format(raceplan.event_id)
         except CompetitionFormatNotFoundError as e:  # pragma: no cover
-            msg = f"Competition-format {event['competition_format']} is not supported."
-            raise CompetitionFormatNotSupportedError(msg) from e
+            raise CompetitionFormatNotSupportedError(str(e)) from e
         # Then we fetch the raceclasses:
         try:
             raceclasses = await get_raceclasses(raceplan.event_id)
@@ -205,11 +199,6 @@ async def get_event(event_id: UUID) -> dict:
         event = await EventsAdapter.get_event_by_id(event_id)
     except EventNotFoundError as e:
         raise e from e
-    # Check if the event has a competition-format:
-    if "competition_format" not in event:
-        msg = f"Event {event_id} has no value for competition_format."
-        raise CompetitionFormatNotSupportedError(msg) from None
-
     # We check if event has valid date:
     if "date_of_event" in event:
         await check_date(event["date_of_event"])
@@ -244,14 +233,13 @@ async def check_time(time_str: str) -> None:
         raise InvalidDateFormatError(msg) from e
 
 
-async def get_competition_format(event_id: UUID, competition_format_name: str) -> dict:
-    """Get the competition-format."""
+async def get_competition_format(event_id: UUID) -> dict:
+    """Get the event's own copy of its competition format."""
     try:
-        competition_format = await EventsAdapter.get_competition_format(
-            event_id, competition_format_name
-        )
+        competition_format = await EventsAdapter.get_competition_format(event_id)
     except CompetitionFormatNotFoundError as e:
         raise e from e
+    competition_format_name = competition_format.get("name")
     # Validate:
     if competition_format.get("datatype") not in SUPPORTED_DATATYPES:
         msg = (
