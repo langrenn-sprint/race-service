@@ -69,20 +69,6 @@ async def event_not_supported_competition_format() -> dict[str, Any]:
 
 
 @pytest.fixture
-async def event_has_no_competition_format() -> dict[str, Any]:
-    """An event object for testing."""
-    return {
-        "id": "290e70d5-0933-4af0-bb53-1d705ba7eb95",
-        "name": "Oslo Skagen sprint",
-        "date_of_event": "2021-08-31",
-        "time_of_event": "09:00:00",
-        "organiser": "Lyn Ski",
-        "webpage": "https://example.com",
-        "information": "Testarr for å teste den nye løysinga.",
-    }
-
-
-@pytest.fixture
 async def competition_format() -> dict[str, Any]:
     """An competition-format for testing."""
     return {
@@ -414,7 +400,7 @@ async def test_generate_raceplan_for_event_missing_max_no_of_contestants_in_race
     raceclasses: list[dict],
     request_body: dict,
 ) -> None:
-    """Should return 400 Not found."""
+    """Should return 400 Bad Request when the event has no competition format."""
     raceplan_id = "290e70d5-0933-4af0-bb53-1d705ba7eb95"
     competition_format_missing_max_no_of_contestants_in_raceclass = deepcopy(
         competition_format
@@ -465,7 +451,7 @@ async def test_generate_raceplan_for_event_missing_max_no_of_contestants_in_race
     raceclasses: list[dict],
     request_body: dict,
 ) -> None:
-    """Should return 400 Not found."""
+    """Should return 400 Bad Request when the event has no competition format."""
     raceplan_id = "290e70d5-0933-4af0-bb53-1d705ba7eb95"
     competition_format_missing_max_no_of_contestants_in_race = deepcopy(
         competition_format
@@ -538,51 +524,6 @@ async def test_generate_raceplan_for_event_no_raceclasses(
         side_effect=RaceclassesNotFoundError(
             f"No raceclasses found for event {event['id']}."
         ),
-    )
-
-    headers = {
-        "Content-Type": "application/json",
-        "Authorization": f"Bearer {token}",
-    }
-
-    resp = client.post(
-        "/raceplans/generate-raceplan-for-event", headers=headers, json=request_body
-    )
-    assert resp.status_code == HTTPStatus.BAD_REQUEST
-
-
-@pytest.mark.integration
-@pytest.mark.asyncio
-async def test_generate_raceplan_for_event_no_competition_format(
-    client: TestClient,
-    mocker: MockFixture,
-    token: MockFixture,
-    event_has_no_competition_format: dict,
-    competition_format: dict,
-    raceclasses: list[dict],
-    request_body: dict,
-) -> None:
-    """Should return 400 Bad request."""
-    raceplan_id = "290e70d5-0933-4af0-bb53-1d705ba7eb95"
-    mocker.patch(
-        "app.adapters.raceplans_adapter.RaceplansAdapter.create_raceplan",
-        return_value=raceplan_id,
-    )
-    mocker.patch(
-        "app.adapters.raceplans_adapter.RaceplansAdapter.get_raceplans_by_event_id",
-        return_value=[],
-    )
-    mocker.patch(
-        "app.adapters.events_adapter.EventsAdapter.get_event_by_id",
-        return_value=event_has_no_competition_format,
-    )
-    mocker.patch(
-        "app.adapters.events_adapter.EventsAdapter.get_competition_format",
-        return_value=competition_format,
-    )
-    mocker.patch(
-        "app.adapters.events_adapter.EventsAdapter.get_raceclasses",
-        return_value=raceclasses,
     )
 
     headers = {
@@ -1140,7 +1081,7 @@ async def test_generate_raceplan_for_event_competition_format_not_found(
     raceclasses: list[dict],
     request_body: dict,
 ) -> None:
-    """Should return 400 Bad Request."""
+    """Should return 400 Bad Request when the event has no competition format."""
     raceplan_id = "290e70d5-0933-4af0-bb53-1d705ba7eb95"
     mocker.patch(
         "app.adapters.raceplans_adapter.RaceplansAdapter.create_raceplan",

@@ -16,6 +16,7 @@ from pytest_mock import MockFixture
 
 from app.utils import db_utils
 
+from .event_format import store_event_format
 from .utils import _decide_group_order_and_ranking
 
 DB_NAME = os.getenv("DB_NAME", "races_test")
@@ -74,26 +75,14 @@ async def context(
     http_service: Any,
     token: MockFixture,
     clear_db: Any,
-    competition_format_url: str,
     events_url: str,
 ) -> dict:
     """Create context and return event_id."""
     event_id = ""
     async with AsyncClient() as client:
-        # First we need create the competition-format:
+        # The format the event gets its own copy of:
         with open("tests/files/competition_format_individual_sprint.json") as file:
             competition_format = json.load(file)
-            headers = {
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {token}",
-            }
-            url = f"{competition_format_url}/competition-formats"
-            request_body = competition_format
-            response = await client.post(url, headers=headers, json=request_body)
-            if response.status_code != HTTPStatus.CREATED:
-                body = response.json()
-                logger.error(f"When creating competition-format, got error {body}")
-            assert response.status_code == HTTPStatus.CREATED
 
         # Next we create the event:
         with open("tests/files/event_individual_sprint.json") as file:
@@ -109,6 +98,9 @@ async def context(
             assert response.status_code == HTTPStatus.CREATED
             # return the event_id, which is the last item of the path
             event_id = response.headers["Location"].split("/")[-1]
+            await store_event_format(
+                client, events_url, event_id, competition_format, headers
+            )
 
         # Add list of contestants to event:
         headers = {

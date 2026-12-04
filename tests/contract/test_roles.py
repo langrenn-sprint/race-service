@@ -33,6 +33,7 @@ from tests.role_model import (
     access_cases,
 )
 
+from .event_format import store_event_format
 from .utils import _decide_group_order_and_ranking
 
 DB_NAME = os.getenv("DB_NAME", "races_test")
@@ -105,21 +106,11 @@ async def tokens(http_service: Any, users_url: str, clear_db: Any) -> dict[str, 
 async def context(
     http_service: str,
     tokens: dict[str, str],
-    competition_format_url: str,
     events_url: str,
 ) -> dict[str, Any]:
     """Set up an event with raceplan and startlist, as admin."""
     headers = _auth(tokens[ADMIN])
     async with AsyncClient() as client:
-        response = await client.post(
-            f"{competition_format_url}/competition-formats",
-            headers=headers,
-            json=json.loads(
-                (FILES / "competition_format_individual_sprint.json").read_text()
-            ),
-        )
-        _check(response, HTTPStatus.CREATED, "create competition format")
-
         response = await client.post(
             f"{events_url}/events",
             headers=headers,
@@ -127,6 +118,15 @@ async def context(
         )
         _check(response, HTTPStatus.CREATED, "create event")
         event_id = response.headers["Location"].split("/")[-1]
+        await store_event_format(
+            client,
+            events_url,
+            event_id,
+            json.loads(
+                (FILES / "competition_format_individual_sprint.json").read_text()
+            ),
+            headers,
+        )
 
         with (FILES / "contestants_all.csv").open("rb") as file:
             response = await client.post(
