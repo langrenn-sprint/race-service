@@ -106,21 +106,11 @@ async def tokens(http_service: Any, users_url: str, clear_db: Any) -> dict[str, 
 async def context(
     http_service: str,
     tokens: dict[str, str],
-    competition_format_url: str,
     events_url: str,
 ) -> dict[str, Any]:
     """Set up an event with raceplan and startlist, as admin."""
     headers = _auth(tokens[ADMIN])
     async with AsyncClient() as client:
-        response = await client.post(
-            f"{competition_format_url}/competition-formats",
-            headers=headers,
-            json=json.loads(
-                (FILES / "competition_format_individual_sprint.json").read_text()
-            ),
-        )
-        _check(response, HTTPStatus.CREATED, "create competition format")
-
         response = await client.post(
             f"{events_url}/events",
             headers=headers,

@@ -222,7 +222,7 @@ async def token_exception_handler(request: Request, exc: TokenError) -> JSONResp
 async def events_adapter_exception_handler(
     request: Request, exc: EventsAdapterError
 ) -> JSONResponse:
-    """Return a JSON error when event-service or competition-format-service fails."""
+    """Return a JSON error when event-service fails."""
     _ = request  # Unused variable
     logger.error(f"Error from upstream service: {exc}")
     return JSONResponse(status_code=500, content={"detail": str(exc)})

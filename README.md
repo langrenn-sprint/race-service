@@ -36,12 +36,6 @@ Docs available at http://localhost:8080/docs when running the API with docker co
   --data '{"username":"admin","password":"passw123"}' \
   http://localhost:8083/login
 % export ACCESS="" #token from response
-% # Create a competition-format:
-% curl -H "Content-Type: application/json" \
-  -H "Authorization: Bearer $ACCESS" \
-  -X POST \
-  --data @tests/files/competition_format_individual_sprint.json \
-  http://localhost:8082/competition-formats
 % # Create the event:
 % curl -H "Content-Type: application/json" \
   -H "Authorization: Bearer $ACCESS" \
@@ -50,6 +44,13 @@ Docs available at http://localhost:8080/docs when running the API with docker co
   http://localhost:8081/events
 % # Find the id of the event:
 % curl http://localhost:8081/events
+% # Give the event its own copy of a competition format (race-service reads only this):
+% jq --arg id "$(uuidgen)" '. + {id: $id}' tests/files/competition_format_individual_sprint.json | \
+  curl -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $ACCESS" \
+  -X PUT \
+  --data @- \
+  http://localhost:8081/events/1234/format # use the id from the event in previous step
 % # Add contestants to the event
 % curl -H "Content-Type: multipart/form-data" \
   -H "Authorization: Bearer $ACCESS" \

@@ -83,26 +83,14 @@ async def test_generate_startlist_for_individual_sprint_event(
     token: MockFixture,
     expected_startlist: dict,
     clear_db: Any,
-    competition_format_url: str,
     events_url: str,
 ) -> None:
     """Should return 201 created and a location header with url to startlist."""
     event_id = ""
     async with AsyncClient() as client:
-        # First we need create the competition-format:
+        # The format the event gets its own copy of:
         with open("tests/files/competition_format_individual_sprint.json") as file:
             competition_format = json.load(file)
-            headers = {
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {token}",
-            }
-            url = f"{competition_format_url}/competition-formats"
-            request_body = competition_format
-            response = await client.post(url, headers=headers, json=request_body)
-            if response.status_code != HTTPStatus.CREATED:
-                body = response.json()
-                logger.error(f"When creating competition-format, got error {body}")
-            assert response.status_code == HTTPStatus.CREATED
 
         # Next we create the event:
         with open("tests/files/event_individual_sprint.json") as file:
