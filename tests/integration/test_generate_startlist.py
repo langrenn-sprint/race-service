@@ -70,20 +70,6 @@ async def event_not_supported_competition_format() -> dict[str, Any]:
 
 
 @pytest.fixture
-async def event_has_no_competition_format() -> dict[str, Any]:
-    """An event object for testing."""
-    return {
-        "id": "290e70d5-0933-4af0-bb53-1d705ba7eb95",
-        "name": "Oslo Skagen sprint",
-        "date_of_event": "2021-08-31",
-        "time_of_event": "09:00:00",
-        "organiser": "Lyn Ski",
-        "webpage": "https://example.com",
-        "information": "Testarr for å teste den nye løysinga.",
-    }
-
-
-@pytest.fixture
 async def competition_format() -> dict[str, Any]:
     """An competition-format for testing."""
     return {
@@ -1300,7 +1286,7 @@ async def test_generate_startlist_for_event_competition_format_not_found(
     contestants: list[dict],
     request_body: dict,
 ) -> None:
-    """Should return 400 Not found."""
+    """Should return 400 Bad Request when the event has no competition format."""
     raceplan_id = "290e70d5-0933-4af0-bb53-1d705ba7eb95"
     mocker.patch(
         "app.adapters.startlists_adapter.StartlistsAdapter.create_startlist",
@@ -1383,68 +1369,6 @@ async def test_generate_startlist_for_event_no_raceclasses(
     mocker.patch(
         "app.adapters.events_adapter.EventsAdapter.get_raceclasses",
         return_value=[],
-    )
-    mocker.patch(
-        "app.adapters.raceplans_adapter.RaceplansAdapter.get_raceplans_by_event_id",
-        return_value=[raceplan_interval_start],
-    )
-    mocker.patch(
-        "app.adapters.races_adapter.RacesAdapter.get_races_by_raceplan_id",
-        return_value=races,
-    )
-    mocker.patch(
-        "app.adapters.events_adapter.EventsAdapter.get_contestants",
-        return_value=contestants,
-    )
-
-    headers = {
-        "Content-Type": "application/json",
-        "Authorization": f"Bearer {token}",
-    }
-
-    resp = client.post(
-        "/startlists/generate-startlist-for-event",
-        headers=headers,
-        json=request_body,
-    )
-    assert resp.status_code == HTTPStatus.BAD_REQUEST
-
-
-@pytest.mark.integration
-@pytest.mark.asyncio
-async def test_generate_startlist_for_event_no_competition_format(
-    client: TestClient,
-    mocker: MockFixture,
-    token: MockFixture,
-    event_has_no_competition_format: dict,
-    competition_format: dict,
-    raceclasses: list[dict],
-    raceplan_interval_start: Raceplan,
-    races: list[IntervalStartRace],
-    contestants: list[dict],
-    request_body: dict,
-) -> None:
-    """Should return 400 Bad request."""
-    raceplan_id = "290e70d5-0933-4af0-bb53-1d705ba7eb95"
-    mocker.patch(
-        "app.adapters.startlists_adapter.StartlistsAdapter.create_startlist",
-        return_value=raceplan_id,
-    )
-    mocker.patch(
-        "app.adapters.startlists_adapter.StartlistsAdapter.get_startlists_by_event_id",
-        return_value=[],
-    )
-    mocker.patch(
-        "app.adapters.events_adapter.EventsAdapter.get_event_by_id",
-        return_value=event_has_no_competition_format,
-    )
-    mocker.patch(
-        "app.adapters.events_adapter.EventsAdapter.get_competition_format",
-        return_value=competition_format,
-    )
-    mocker.patch(
-        "app.adapters.events_adapter.EventsAdapter.get_raceclasses",
-        return_value=raceclasses,
     )
     mocker.patch(
         "app.adapters.raceplans_adapter.RaceplansAdapter.get_raceplans_by_event_id",

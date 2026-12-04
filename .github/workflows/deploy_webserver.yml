@@ -17,8 +17,6 @@ jobs:
       test-env: |
         CONFIG=production
         DB_NAME=test
-        COMPETITION_FORMAT_HOST_SERVER=localhost
-        COMPETITION_FORMAT_HOST_PORT=8082
         EVENTS_HOST_SERVER=localhost
         EVENTS_HOST_PORT=8081
         USERS_HOST_SERVER=localhost

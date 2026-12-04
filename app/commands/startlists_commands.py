@@ -58,12 +58,9 @@ async def generate_startlist_for_event(  # noqa: C901
         raise e from e
     # We fetch the competition-format:
     try:
-        competition_format = await get_competition_format(
-            event_id, event["competition_format"]
-        )
+        competition_format = await get_competition_format(event_id)
     except CompetitionFormatNotFoundError as e:
-        msg = f"Competition-format {event['competition_format']} is not supported."
-        raise CompetitionFormatNotSupportedError(msg) from e
+        raise CompetitionFormatNotSupportedError(str(e)) from e
     # Then we fetch the raceclasses:
     raceclasses = await get_raceclasses(event_id)
     # Then we fetch the raceplan:
@@ -382,11 +379,6 @@ async def get_event(event_id: UUID) -> dict:
         event = await EventsAdapter.get_event_by_id(event_id)
     except EventNotFoundError as e:
         raise e from e
-    # Check if the event has a competition-format:
-    if "competition_format" not in event:
-        msg = f"Event {event_id} has no value for competition_format."
-        raise CompetitionFormatNotSupportedError(msg) from None
-
     # We check if event has valid date:
     if "date_of_event" in event:
         await check_date(event["date_of_event"])
@@ -421,14 +413,13 @@ async def check_time(time_str: str) -> None:
         raise InvalidDateFormatError(msg) from e
 
 
-async def get_competition_format(event_id: UUID, competition_format_name: str) -> dict:
-    """Get the competition-format."""
+async def get_competition_format(event_id: UUID) -> dict:
+    """Get the event's own copy of its competition format."""
     try:
-        competition_format = await EventsAdapter.get_competition_format(
-            event_id, competition_format_name
-        )
+        competition_format = await EventsAdapter.get_competition_format(event_id)
     except CompetitionFormatNotFoundError as e:
         raise e from e
+    competition_format_name = competition_format.get("name")
     # Validate:
     if competition_format.get("datatype") not in SUPPORTED_DATATYPES:
         msg = (
