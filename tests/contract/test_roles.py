@@ -33,6 +33,7 @@ from tests.role_model import (
     access_cases,
 )
 
+from .event_format import store_event_format
 from .utils import _decide_group_order_and_ranking
 
 DB_NAME = os.getenv("DB_NAME", "races_test")
@@ -127,6 +128,15 @@ async def context(
         )
         _check(response, HTTPStatus.CREATED, "create event")
         event_id = response.headers["Location"].split("/")[-1]
+        await store_event_format(
+            client,
+            events_url,
+            event_id,
+            json.loads(
+                (FILES / "competition_format_individual_sprint.json").read_text()
+            ),
+            headers,
+        )
 
         with (FILES / "contestants_all.csv").open("rb") as file:
             response = await client.post(

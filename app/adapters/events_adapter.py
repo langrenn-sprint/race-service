@@ -9,10 +9,6 @@ from httpx import AsyncClient
 
 EVENTS_HOST_SERVER = os.getenv("EVENTS_HOST_SERVER", "events.example.com")
 EVENTS_HOST_PORT = int(os.getenv("EVENTS_HOST_PORT", "8080"))
-COMPETITION_FORMAT_HOST_SERVER = os.getenv(
-    "COMPETITION_FORMAT_HOST_SERVER", "competition-format.example.com"
-)
-COMPETITION_FORMAT_HOST_PORT = int(os.getenv("COMPETITION_FORMAT_HOST_PORT", "8080"))
 
 
 class EventsAdapterError(Exception):
@@ -70,50 +66,23 @@ class EventsAdapter:
 
     @classmethod
     async def get_competition_format(
-        cls: Any,
-        event_id: UUID,
-        competition_format_name: str | None = None,
+        cls: Any, event_id: UUID
     ) -> dict:  # pragma: no cover
-        """Get competition_format from event-service."""
+        """Get the event's own copy of its competition format from event-service."""
+        url = f"http://{EVENTS_HOST_SERVER}:{EVENTS_HOST_PORT}/events/{event_id}/format"
         async with AsyncClient() as client:
-            # First we try to get the competition-format from the event:
-            url = (
-                f"http://{EVENTS_HOST_SERVER}:{EVENTS_HOST_PORT}"
-                f"/events/{event_id}/format"
-            )
             response = await client.get(url)
-            if response.status_code == HTTPStatus.OK:
-                return response.json()
-            if response.status_code == HTTPStatus.NOT_FOUND:
-                pass  # We will try to get the global config
-            else:
-                msg = (
-                    "Got unknown status from events service"
-                    f"when getting competition_format from event {event_id}/"
-                    f"{competition_format_name}: {response.status_code}."
-                )
-                raise EventsAdapterError(msg) from None
-            # We have not found event specific format, get the global config:
-            if not competition_format_name:
-                event = await cls.get_event_by_id(event_id)
-                competition_format_name = event["competition_format"]
-            url = (
-                f"http://{COMPETITION_FORMAT_HOST_SERVER}:{COMPETITION_FORMAT_HOST_PORT}"
-                "/competition-formats"
-            )
-            response = await client.get(url, params={"name": competition_format_name})
-            if response.status_code == HTTPStatus.OK:
-                competition_formats = response.json()
-                return competition_formats[0]
-            if response.status_code == HTTPStatus.NOT_FOUND:
-                msg = f'CompetitionFormat "{competition_format_name!r}" not found.'
-                raise CompetitionFormatNotFoundError(msg) from None
-            msg = (
-                "Got unknown status from events service"
-                f"when getting competition_format {competition_format_name}:"
-                f"{response.status_code}."
-            )
-            raise EventsAdapterError(msg) from None
+        if response.status_code == HTTPStatus.OK:
+            return response.json()
+        if response.status_code == HTTPStatus.NOT_FOUND:
+            msg = f"Event {event_id} has no competition format."
+            raise CompetitionFormatNotFoundError(msg) from None
+        msg = (
+            "Got unknown status from events service "
+            f"when getting the competition format of event {event_id}: "
+            f"{response.status_code}."
+        )
+        raise EventsAdapterError(msg) from None
 
     @classmethod
     async def get_raceclasses(

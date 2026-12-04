@@ -14,6 +14,7 @@ from pytest_mock import MockFixture
 
 from app.utils import db_utils
 
+from .event_format import store_event_format
 from .utils import _decide_group_order_and_ranking
 
 DB_NAME = os.getenv("DB_NAME", "races_test")
@@ -106,6 +107,9 @@ async def set_up_context(
             assert response.status_code == HTTPStatus.CREATED
             # return the event_id, which is the last item of the path
             event_id = response.headers["Location"].split("/")[-1]
+            await store_event_format(
+                client, events_url, event_id, competition_format, headers
+            )
 
         # Add list of contestants to event:
         headers = {
