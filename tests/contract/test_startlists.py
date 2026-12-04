@@ -78,26 +78,14 @@ async def context(
     http_service: Any,
     token: MockFixture,
     clear_db: Any,
-    competition_format_url: str,
     events_url: str,
 ) -> dict[str, str | list]:
     """Arrange and create startlist to do tests on."""
     event_id = ""
     async with AsyncClient() as client:
-        # First we need create the competition-format:
+        # The format the event gets its own copy of:
         with open("tests/files/competition_format_individual_sprint.json") as file:
             competition_format = json.load(file)
-            headers = {
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {token}",
-            }
-            url = f"{competition_format_url}/competition-formats"
-            request_startlist = competition_format
-            response = await client.post(url, headers=headers, json=request_startlist)
-            if response.status_code != HTTPStatus.CREATED:
-                startlist = response.json()
-                logger.error(f"When creating competition-format, got error {startlist}")
-            assert response.status_code == HTTPStatus.CREATED
 
         # Next we create the event:
         with open("tests/files/event_individual_sprint.json") as file:
@@ -833,27 +821,6 @@ async def test_get_all_startlists_by_event_id_when_event_does_not_exist(
 
 
 # ---
-
-
-async def delete_competition_formats(
-    competition_format_url: str, token: MockFixture
-) -> None:
-    """Delete all competition_formats."""
-    headers = {
-        "Authorization": f"Bearer {token}",
-    }
-
-    async with AsyncClient() as client:
-        url = f"{competition_format_url}/competition-formats"
-        response = await client.get(url)
-        assert response.status_code == HTTPStatus.OK
-        competition_formats = response.json()
-        for competition_format in competition_formats:
-            delete_response = await client.delete(
-                f"{url}/{competition_format['id']}", headers=headers
-            )
-            assert delete_response.status_code == HTTPStatus.NO_CONTENT
-    logger.info("Clear_db: Deleted all competition_formats.")
 
 
 async def delete_events(events_url: str, token: MockFixture) -> None:

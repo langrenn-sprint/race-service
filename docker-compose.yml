@@ -10,8 +10,6 @@ services:
       - ADMIN_PASSWORD=${ADMIN_PASSWORD}
       - EVENTS_HOST_SERVER=event-service
       - EVENTS_HOST_PORT=8000
-      - COMPETITION_FORMAT_HOST_SERVER=competition-format-service
-      - COMPETITION_FORMAT_HOST_PORT=8000
       - USERS_HOST_SERVER=user-service
       - USERS_HOST_PORT=8000
       - DB_HOST=mongodb
@@ -22,7 +20,6 @@ services:
       - LOGGING_LEVEL=${LOGGING_LEVEL}
     depends_on:
       - event-service
-      - competition-format-service
       - user-service
       - mongodb
   event-service:
@@ -33,8 +30,6 @@ services:
       - JWT_SECRET=${JWT_SECRET}
       - ADMIN_USERNAME=${ADMIN_USERNAME}
       - ADMIN_PASSWORD=${ADMIN_PASSWORD}
-      - COMPETITION_FORMAT_HOST_SERVER=competition-format-service
-      - COMPETITION_FORMAT_HOST_PORT=8000
       - USERS_HOST_SERVER=user-service
       - USERS_HOST_PORT=8000
       - DB_HOST=mongodb
@@ -44,29 +39,8 @@ services:
       - DB_PASSWORD=${DB_PASSWORD}
       - LOGGING_LEVEL=${LOGGING_LEVEL}
     depends_on:
-      - competition-format-service
       - user-service
       - mongodb
-  competition-format-service:
-    image: ghcr.io/langrenn-sprint/competition-format-service:latest
-    ports:
-      - 8000
-    environment:
-      - ADMIN_USERNAME=${ADMIN_USERNAME}
-      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
-      - USERS_HOST_SERVER=user-service
-      - USERS_HOST_PORT=8000
-      - DB_HOST=mongodb
-      - DB_PORT=27017
-      - DB_NAME=${DB_NAME}
-      - DB_USER=${DB_USER}
-      - DB_PASSWORD=${DB_PASSWORD}
-      - LOGGING_LEVEL=${LOGGING_LEVEL}
-      - JWT_SECRET=${JWT_SECRET}
-    depends_on:
-      - user-service
-      - mongodb
-
   user-service:
     image: ghcr.io/langrenn-sprint/user-service:latest
     ports:

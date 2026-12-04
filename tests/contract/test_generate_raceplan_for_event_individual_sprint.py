@@ -73,7 +73,6 @@ async def test_generate_raceplan_for_individual_sprint_event_J10(  # noqa: N802
     http_service: Any,
     token: MockFixture,
     clear_db: AsyncGenerator,
-    competition_format_url: str,
     events_url: str,
 ) -> None:
     """Should return 201 created and a location header with url to the raceplan."""
@@ -81,17 +80,9 @@ async def test_generate_raceplan_for_individual_sprint_event_J10(  # noqa: N802
 
     event_id = ""
     async with AsyncClient() as client:
-        # First we need create the competition-format:
+        # The format the event gets its own copy of:
         with open("tests/files/competition_format_individual_sprint.json") as file:
             competition_format = json.load(file)
-            headers = {
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {token}",
-            }
-            url = f"{competition_format_url}/competition-formats"
-            request_body = competition_format
-            response = await client.post(url, headers=headers, json=request_body)
-            assert response.status_code == HTTPStatus.CREATED
 
         # Next we create the event:
         with open("tests/files/event_individual_sprint.json") as file:
@@ -244,7 +235,6 @@ async def test_generate_raceplan_for_individual_sprint_event_J11(  # noqa: N802
     http_service: Any,
     token: MockFixture,
     clear_db: AsyncGenerator,
-    competition_format_url: str,
     events_url: str,
 ) -> None:
     """Should return 201 created and a location header with url to the raceplan."""
@@ -252,17 +242,9 @@ async def test_generate_raceplan_for_individual_sprint_event_J11(  # noqa: N802
 
     event_id = ""
     async with AsyncClient() as client:
-        # First we need create the competition-format:
+        # The format the event gets its own copy of:
         with open("tests/files/competition_format_individual_sprint.json") as file:
             competition_format = json.load(file)
-            headers = {
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {token}",
-            }
-            url = f"{competition_format_url}/competition-formats"
-            request_body = competition_format
-            response = await client.post(url, headers=headers, json=request_body)
-            assert response.status_code == HTTPStatus.CREATED
 
         # Next we create the event:
         with open("tests/files/event_individual_sprint.json") as file:
@@ -405,7 +387,6 @@ async def test_generate_raceplan_for_individual_sprint_event_G11_10(  # noqa: N8
     http_service: Any,
     token: MockFixture,
     clear_db: AsyncGenerator,
-    competition_format_url: str,
     events_url: str,
 ) -> None:
     """Should return 201 created and a location header with url to the raceplan."""
@@ -413,17 +394,9 @@ async def test_generate_raceplan_for_individual_sprint_event_G11_10(  # noqa: N8
 
     event_id = ""
     async with AsyncClient() as client:
-        # First we need create the competition-format:
+        # The format the event gets its own copy of:
         with open("tests/files/competition_format_individual_sprint.json") as file:
             competition_format = json.load(file)
-            headers = {
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {token}",
-            }
-            url = f"{competition_format_url}/competition-formats"
-            request_body = competition_format
-            response = await client.post(url, headers=headers, json=request_body)
-            assert response.status_code == HTTPStatus.CREATED
 
         # Next we create the event:
         with open("tests/files/event_individual_sprint.json") as file:
@@ -568,7 +541,6 @@ async def test_generate_raceplan_for_individual_sprint_event_all(
     http_service: Any,
     token: MockFixture,
     clear_db: AsyncGenerator,
-    competition_format_url: str,
     events_url: str,
 ) -> None:
     """Should return 201 created and a location header with url to the raceplan."""
@@ -576,17 +548,9 @@ async def test_generate_raceplan_for_individual_sprint_event_all(
 
     event_id = ""
     async with AsyncClient() as client:
-        # First we need create the competition-format:
+        # The format the event gets its own copy of:
         with open("tests/files/competition_format_individual_sprint.json") as file:
             competition_format = json.load(file)
-            headers = {
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {token}",
-            }
-            url = f"{competition_format_url}/competition-formats"
-            request_body = competition_format
-            response = await client.post(url, headers=headers, json=request_body)
-            assert response.status_code == HTTPStatus.CREATED
 
         # Next we create the event:
         with open("tests/files/event_individual_sprint.json") as file:
@@ -738,7 +702,6 @@ async def test_generate_raceplan_for_individual_sprint_event_G11_7(  # noqa: N80
     http_service: Any,
     token: MockFixture,
     clear_db: AsyncGenerator,
-    competition_format_url: str,
     events_url: str,
 ) -> None:
     """Should return 201 created and a location header with url to the raceplan."""
@@ -746,17 +709,9 @@ async def test_generate_raceplan_for_individual_sprint_event_G11_7(  # noqa: N80
 
     event_id = ""
     async with AsyncClient() as client:
-        # First we need create the competition-format:
+        # The format the event gets its own copy of:
         with open("tests/files/competition_format_individual_sprint.json") as file:
             competition_format = json.load(file)
-            headers = {
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {token}",
-            }
-            url = f"{competition_format_url}/competition-formats"
-            request_body = competition_format
-            response = await client.post(url, headers=headers, json=request_body)
-            assert response.status_code == HTTPStatus.CREATED
 
         # Next we create the event:
         with open("tests/files/event_individual_sprint.json") as file:
