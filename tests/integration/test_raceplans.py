@@ -955,11 +955,16 @@ async def test_delete_raceplan_by_id(
         "app.adapters.races_adapter.RacesAdapter.delete_race",
         return_value=None,
     )
+    delete_race_results = mocker.patch(
+        "app.adapters.race_results_adapter.RaceResultsAdapter.delete_race_results_by_race_id",
+        return_value=0,
+    )
 
     headers = {"Authorization": f"Bearer {token}"}
 
     resp = client.delete(f"/raceplans/{raceplan_id}", headers=headers)
     assert resp.status_code == HTTPStatus.NO_CONTENT
+    assert delete_race_results.await_count == len(raceplan_interval_start.races)
 
 
 # Bad cases

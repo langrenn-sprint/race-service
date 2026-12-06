@@ -4,7 +4,7 @@ import logging
 from typing import Any
 from uuid import UUID
 
-from app.adapters import RaceNotFoundError, RacesAdapter
+from app.adapters import RaceNotFoundError, RaceResultsAdapter, RacesAdapter
 from app.models import (
     Race,
 )
@@ -61,7 +61,8 @@ class RacesService:
             await RacesAdapter.get_race_by_id(id_)
         except RaceNotFoundError as e:
             raise e from e
-        # delete the document if found:
+        # delete the race's race-results, then the race itself:
+        await RaceResultsAdapter.delete_race_results_by_race_id(id_)
         return await RacesAdapter.delete_race(id_)
 
 

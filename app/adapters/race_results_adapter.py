@@ -91,3 +91,13 @@ class RaceResultsAdapter:
     async def delete_race_result(cls: Any, id_: UUID) -> str | None:  # pragma: no cover
         """Get race_result function."""
         return await cls.database.race_results_collection.delete_one({"id": id_})
+
+    @classmethod
+    async def delete_race_results_by_race_id(
+        cls: Any, race_id: UUID
+    ) -> int:  # pragma: no cover
+        """Delete all race_results belonging to a race."""
+        result = await cls.database.race_results_collection.delete_many(
+            {"race_id": race_id}
+        )
+        return result.deleted_count
