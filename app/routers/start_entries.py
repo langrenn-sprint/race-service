@@ -18,6 +18,7 @@ from app.adapters import (
     StartEntryNotFoundError,
     StartlistNotFoundError,
     StartlistsAdapter,
+    TimeEventsAdapter,
 )
 from app.authorization import Role, require_roles
 from app.models import (
@@ -210,6 +211,21 @@ async def delete_start_entry(race_id: UUID, start_entry_id: UUID) -> Response:
                     f"{start_entry.race_id} of start-entry with id {start_entry.id}"
                 ),
             ) from e
+        # Check the entry's own race before changing any lists or counts.
+        time_events = await TimeEventsAdapter.get_time_events_by_race_id(
+            start_entry.race_id
+        )
+        if any(
+            time_event.bib == start_entry.bib
+            and time_event.timing_point.lower() != "template"
+            and time_event.status != "Error"
+            for time_event in time_events
+        ):
+            raise HTTPException(
+                status_code=HTTPStatus.BAD_REQUEST,
+                detail=f"Cannot delete start-entry: bib {start_entry.bib} has a recorded time in this race.",
+            )
+
         # Remove the start-entry from races start-entries
         race.start_entries = [
             _start_entry_id
