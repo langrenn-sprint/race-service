@@ -18,7 +18,7 @@ from app.adapters import (
     StartEntryNotFoundError,
     StartlistNotFoundError,
 )
-from app.models import IndividualSprintRace, Raceplan, StartEntry, Startlist
+from app.models import IndividualSprintRace, Raceplan, StartEntry, Startlist, TimeEvent
 
 
 @pytest.fixture
@@ -344,6 +344,18 @@ async def test_get_start_entries_by_race_id_and_startlist_id(
 
 @pytest.mark.integration
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("timing_point", "bib", "status", "expected_status"),
+    [
+        (None, 1, None, HTTPStatus.NO_CONTENT),
+        ("Finish", 2, "OK", HTTPStatus.NO_CONTENT),
+        ("Template", 1, "OK", HTTPStatus.NO_CONTENT),
+        ("Finish", 1, "Error", HTTPStatus.NO_CONTENT),
+        ("Start", 1, "OK", HTTPStatus.BAD_REQUEST),
+        ("Split 1", 1, None, HTTPStatus.BAD_REQUEST),
+        ("Finish", 1, "OK", HTTPStatus.BAD_REQUEST),
+    ],
+)
 async def test_delete_start_entry(
     client: TestClient,
     mocker: MockFixture,
@@ -353,14 +365,38 @@ async def test_delete_start_entry(
     startlist: Startlist,
     start_entry: StartEntry,
     competition_format: dict,
+    timing_point: str | None,
+    bib: int,
+    status: str | None,
+    expected_status: HTTPStatus,
 ) -> None:
-    """Should return No Content."""
+    """Only a recorded time for the entry's bib (1) should prevent deletion."""
     start_entry_id = start_entry.id
+    race.start_entries = [start_entry_id]
+    race.no_of_contestants = 1
+    startlist.start_entries = [start_entry_id]
+    startlist.no_of_contestants = 1
+    times = []
+    if timing_point:
+        times.append(
+            TimeEvent(
+                race_id=race.id,
+                event_id=race.event_id,
+                bib=bib,
+                timing_point=timing_point,
+                registration_time=race.start_time,
+                status=status,
+            )
+        )
+    get_times = mocker.patch(
+        "app.adapters.time_events_adapter.TimeEventsAdapter.get_time_events_by_race_id",
+        return_value=times,
+    )
     mocker.patch(
         "app.adapters.start_entries_adapter.StartEntriesAdapter.get_start_entry_by_id",
         return_value=start_entry,
     )
-    mocker.patch(
+    delete_entry = mocker.patch(
         "app.adapters.start_entries_adapter.StartEntriesAdapter.delete_start_entry",
         return_value=True,
     )
@@ -368,7 +404,7 @@ async def test_delete_start_entry(
         "app.adapters.races_adapter.RacesAdapter.get_race_by_id",
         return_value=race,
     )
-    mocker.patch(
+    update_race = mocker.patch(
         "app.adapters.races_adapter.RacesAdapter.update_race",
         return_value=True,
     )
@@ -376,7 +412,7 @@ async def test_delete_start_entry(
         "app.adapters.startlists_adapter.StartlistsAdapter.get_startlist_by_id",
         return_value=startlist,
     )
-    mocker.patch(
+    update_startlist = mocker.patch(
         "app.adapters.startlists_adapter.StartlistsAdapter.update_startlist",
         return_value=True,
     )
@@ -386,10 +422,10 @@ async def test_delete_start_entry(
             id="1bc606b2-a8bf-5870-a468-af93bd62e7c0",
             event_id=event["id"],
             races=[],
-            no_of_contestants=0,
+            no_of_contestants=1,
         ),
     )
-    mocker.patch(
+    update_raceplan = mocker.patch(
         "app.adapters.raceplans_adapter.RaceplansAdapter.update_raceplan",
         return_value=True,
     )
@@ -403,7 +439,18 @@ async def test_delete_start_entry(
     resp = client.delete(
         f"races/{race.id}/start-entries/{start_entry_id}", headers=headers
     )
-    assert resp.status_code == HTTPStatus.NO_CONTENT
+    assert resp.status_code == expected_status
+    if expected_status == HTTPStatus.BAD_REQUEST:
+        assert f"bib {start_entry.bib}" in resp.json()["detail"]
+        get_times.assert_awaited_once_with(start_entry.race_id)
+        assert race.start_entries == startlist.start_entries == [start_entry_id]
+        assert race.no_of_contestants == startlist.no_of_contestants == 1
+        update_race.assert_not_called()
+        update_raceplan.assert_not_called()
+        update_startlist.assert_not_called()
+        delete_entry.assert_not_called()
+    else:
+        delete_entry.assert_awaited_once_with(start_entry_id)
 
 
 # Bad cases
@@ -818,6 +865,10 @@ async def test_delete_start_entry_startlist_not_found(
 ) -> None:
     """Should return 404 Not found."""
     start_entry_id = start_entry.id
+    mocker.patch(
+        "app.adapters.time_events_adapter.TimeEventsAdapter.get_time_events_by_race_id",
+        return_value=[],
+    )
     mocker.patch(
         "app.adapters.start_entries_adapter.StartEntriesAdapter.get_start_entry_by_id",
         return_value=start_entry,
